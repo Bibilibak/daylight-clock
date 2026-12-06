@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-title" id="appTitle" content="Zegar światła">
   <meta name="theme-color" content="#fff7ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14100c" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/style.css?v=115">
+  <link rel="stylesheet" href="css/style.css?v=116">
 </head>
 <body>
   <div class="top">
@@ -90,6 +90,9 @@
     <!-- Wenus (filtr w panelu ☰): łuk „Wenus nad horyzontem” jeszcze dalej na zewnątrz, kolor części cyklu (js/main.js) -->
     <path id="venup" fill="none" stroke-width="3" stroke-linecap="round" style="display:none"/>
 
+    <!-- dodatki (js/extras.js): okno witaminy D wewnątrz pierścienia i pełne godziny zegara wokół tarczy -->
+    <path id="vdArc" fill="none" stroke="#a875d6" stroke-width="3" stroke-linecap="round"/>
+    <g id="hoursG" class="hrs" text-anchor="middle"></g>
     <!-- podziałka (rysowana w js/main.js) -->
     <g id="ticks" stroke="var(--mut)"></g>
     <!-- zmiany znaku Księżyca w tej dobie: kreska na pierścieniu i nowy znak (js/astro-ui.js, filtr „Zmiany znaków”) -->
@@ -205,22 +208,32 @@
     <div class="rowh"><span data-i18n="zVenus">Wenus</span><span id="zVenT" class="zt" hidden></span></div>
     <div class="venbox" id="venBox"></div>
   </div>
+  <!-- dodatki (filtry w panelu ☰, js/extras.js): witamina D, cykl i Księżyc -->
+  <div id="vdSec" hidden>
+    <div class="rowh"><span data-i18n="xVitD">Witamina D</span></div>
+    <div class="venbox" id="vdBox"></div>
+  </div>
+  <div id="cycSec" hidden>
+    <div class="rowh"><span data-i18n="xCyc">Cykl i Księżyc</span></div>
+    <div class="venbox"><div id="cycIn"></div><div id="cycOut"></div></div>
+  </div>
   </div>
 
   <p class="foot"><a href="privacy.html" data-i18n="privacy">Prywatność</a></p>
 
-  <script src="js/I18n.js?v=115"></script>
-  <script src="js/I18n-more.js?v=115"></script>
-  <script src="js/I18n-astro.js?v=115"></script>
-  <script src="js/zodiac.js?v=115"></script>
-  <script src="js/venus.js?v=115"></script>
-  <script src="js/main.js?v=115"></script>
-  <script src="js/astro-ui.js?v=115"></script>
-  <script src="js/view3d.js?v=115"></script>
-  <script src="js/year.js?v=115"></script>
-  <script src="js/orbit.js?v=115"></script>
-  <script src="js/calendar.js?v=115"></script>
-  <script src="js/orbitwheel.js?v=115"></script>
-  <script src="js/venusrose.js?v=115"></script>
+  <script src="js/I18n.js?v=116"></script>
+  <script src="js/I18n-more.js?v=116"></script>
+  <script src="js/I18n-astro.js?v=116"></script>
+  <script src="js/zodiac.js?v=116"></script>
+  <script src="js/venus.js?v=116"></script>
+  <script src="js/main.js?v=116"></script>
+  <script src="js/astro-ui.js?v=116"></script>
+  <script src="js/extras.js?v=116"></script>
+  <script src="js/view3d.js?v=116"></script>
+  <script src="js/year.js?v=116"></script>
+  <script src="js/orbit.js?v=116"></script>
+  <script src="js/calendar.js?v=116"></script>
+  <script src="js/orbitwheel.js?v=116"></script>
+  <script src="js/venusrose.js?v=116"></script>
 </body>
 </html>

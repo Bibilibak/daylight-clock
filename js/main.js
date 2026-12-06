@@ -388,6 +388,7 @@ function tick() {
     if ($("light")) $("light").textContent = "--°";
     setMsg("noSun");
     if (window.Astro) Astro.tick(now, null, null);   // bez doby słonecznej: symbole znaków chowamy
+    if (window.Extras) Extras.tick(now, null, 0);   // dodatki (js/extras.js): bez doby chowamy godziny i witaminę D
     return
   }
   var polar = cyc.polar || "";
@@ -424,6 +425,7 @@ function tick() {
   // wskazówka centralna: obrót o kąt Słońca na tarczy
   $("hand").setAttribute("transform", "rotate(" + (deg) + " " + cx + " " + cy + ")");
   drawSky(cyc);
+  if (window.Extras) Extras.tick(now, cyc, k);   // dodatki z panelu ☰: godziny, witamina D, cykl i Księżyc (js/extras.js)
   if ($("moonhand")) {                        // Księżyc na TEJ SAMEJ tarczy co Słońce: ten sam środek i skala
     var mp = moonPos(now), c = nd,      // c = miejsce lokalnego górowania Słońca na tarczy (tam Księżyc ma H = 0)
       dialAng = c + mp.H,                     // kąt Księżyca na tarczy dobowej (nie to samo co faza ani oświetlenie)

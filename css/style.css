@@ -874,3 +874,20 @@ html.menuopen, html.menuopen body { overflow: hidden; }
 .cmon .ztm .zdisc { background: #c9d3e3; color: #2b3445; }
 .cmon .zts .zdisc { background: var(--sun); color: var(--on-sun); }
 .yd, .cc { position: relative; }
+
+/* ===== Dodatki (js/extras.js): godziny wokół tarczy, witamina D, cykl i Księżyc ===== */
+.hrs text { font-size: 9px; fill: var(--mut); }
+.menu .mext { margin-top: 16px; }
+#vdBox .vdbig, #cycOut .vdbig { font-size: 18px; font-weight: 700; }
+#vdBox .vdsub, #cycOut .vdsub { font-size: 13px; color: var(--mut); }
+.vdtxt { margin: 8px 0 0; font-size: 14px; line-height: 1.4; }
+.cyl { font-size: 13px; color: var(--mut); }
+#cycIn .bdin { margin-top: 4px; }
+#cycIn .bdf:nth-child(4) { margin-left: 10px; }
+#cycOut { margin-top: 10px; }
+.cycsvg { display: block; width: 100%; max-width: 260px; margin: 10px auto 0; }
+.cyclist { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; }
+.cyclist li { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; flex-wrap: wrap; }
+.cyclist i { width: 10px; height: 10px; border-radius: 50%; background: #d6457a; flex: none; }
+.cyclist .cpred i { background: none; border: 1.5px solid #d6457a; }
+.cyclist small { color: var(--mut); }

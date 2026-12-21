@@ -371,6 +371,15 @@ function showNear(np) {   // w środku tarczy: wartość nad nazwą znacznika
   $("nearV").textContent = np ? np[0] : ""; $("nearL").textContent = np ? np[1] : ""
 }
 
+// Słońce, jego aura, stopień w kółku i wskazówka centralna w kącie a (stopnie od wschodu)
+var dialDeg = null;   // ostatni prawdziwy kąt Słońca na tarczy (js/anim.js zaczyna od niego animację)
+function placeSun(a) {
+  put("sun", a); if ($("sunHalo")) put("sunHalo", a);
+  var sp = pt(a);
+  if ($("sunnum")) { $("sunnum").setAttribute("x", sp[0]); $("sunnum").setAttribute("y", sp[1] + 3.5); $("sunnum").textContent = Math.round(a) }
+  $("hand").setAttribute("transform", "rotate(" + a + " " + cx + " " + cy + ")")
+}
+
 /* ===== Odświeżanie zegara (co sekundę) ===== */
 function tick() {
   var now = new Date(), S = sol(gam(now));
@@ -403,14 +412,13 @@ function tick() {
 
   var noSet = polar || cyc.noDay;             // brak zachodu w tym cyklu (polarna albo ostatnia doba nocy polarnej)
   drawEv(cyc, k, now, nd, sd, noSet);
-  put("sun", deg); put("set", sd); put("noon", nd);
+  dialDeg = deg;
+  if (!(window.Anim && Anim.busy())) placeSun(deg);   // przy otwarciu strony wskazówkę i Słońce prowadzi animacja (js/anim.js)
+  put("set", sd); put("noon", nd);
   ["set", "rise0", "mid"].forEach(function (id) { if ($(id)) $(id).style.display = polar || (noSet && id !== "rise0") ? "none" : "" });
   if ($("sunnum")) {
     put("mid", (sd + 360) / 2);         // środek nocy
     if ($("rise0")) put("rise0", 0);          // wschód
-    var sp = pt(deg);                   // dokładny stopień w kółku ze Słońcem
-    $("sunnum").setAttribute("x", sp[0]); $("sunnum").setAttribute("y", sp[1] + 3.5);
-    $("sunnum").textContent = Math.round(deg);
     var ml = "";                              // liczby przy znacznikach: wschód, górowanie, zachód, północ
     (polar ? [[nd, Math.round(nd)], [0, "0"]] :   // polarna: tylko górowanie i północ
     noSet ? [[0, "0"], [nd, Math.round(nd)]] :   // bez zachodu: wschód i górowanie
@@ -422,8 +430,6 @@ function tick() {
     if (ml !== lastML) { $("labels").innerHTML = ml; lastML = ml }
   }
   if ($("light")) $("light").textContent = polar ? "—" : (deg < sd ? Math.round(sd - deg) : 0) + "°";   // kafelek: stopnie światła do zachodu (po zachodzie 0°, dzień/noc polarna bez zachodu: —)
-  // wskazówka centralna: obrót o kąt Słońca na tarczy
-  $("hand").setAttribute("transform", "rotate(" + (deg) + " " + cx + " " + cy + ")");
   drawSky(cyc);
   if (window.Extras) Extras.tick(now, cyc, k);   // dodatki z panelu ☰: godziny, witamina D, cykl i Księżyc (js/extras.js)
   if ($("moonhand")) {                        // Księżyc na TEJ SAMEJ tarczy co Słońce: ten sam środek i skala

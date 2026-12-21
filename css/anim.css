@@ -1,0 +1,181 @@
+/* ===== Ruch i chwile roku (js/anim.js, js/chwile.js) =====
+   Wszystkie animacje tylko przy ustawieniu systemu „bez ograniczania ruchu”. */
+
+/* --- tło strony: u góry poświata w kolorze nieba w tej chwili (--sky ustawia js/anim.js) --- */
+body {
+  background:
+    radial-gradient(130% 55% at 50% -18%, color-mix(in srgb, var(--sky, var(--bg)) 30%, transparent), transparent 72%) no-repeat,
+    var(--bg);
+}
+
+/* --- przyciski zakładek: podniesienie i poświata --- */
+.view-btn, .seg button, .menubtn, #langBtn {
+  transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), box-shadow .28s, background-color .25s, color .25s, border-color .25s;
+}
+.view-btn[aria-pressed="true"], .seg button[aria-pressed="true"] {
+  box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--sun) 90%, transparent);
+}
+@media (hover: hover) {
+  .view-btn:hover, .seg button:hover, .menubtn:hover {
+    transform: translateY(-2px);
+    border-color: var(--sun);
+    color: var(--fg);
+    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--sun) 90%, transparent);
+  }
+  .view-btn[aria-pressed="true"]:hover, .seg button[aria-pressed="true"]:hover { color: var(--on-sun); }
+  .box { transition: transform .3s cubic-bezier(.3, 1.5, .5, 1), box-shadow .3s; }
+  .box:hover { transform: translateY(-3px); box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--fg) 60%, transparent); }
+}
+.view-btn:active, .seg button:active, .menubtn:active { transform: scale(.93); }
+
+/* --- aura Słońca na tarczy --- */
+#sunHalo { fill: var(--sun); opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #sunHalo { transform-box: fill-box; transform-origin: center; animation: aura 3.4s ease-out infinite; }
+  @keyframes aura { 0% { transform: scale(1); opacity: .45 } 70%, 100% { transform: scale(2.1); opacity: 0 } }
+
+  /* wejście: nagłówek, tarcza (pierścień rysuje się od wschodu), kafelki po kolei */
+  h1, #lightH, #whereBox, #daySeg { animation: wejdz .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  #lightH { animation-delay: .06s; } #whereBox { animation-delay: .12s; } #daySeg { animation-delay: .18s; }
+  #dialView:not([hidden]) > svg { animation: tarcza 1.1s cubic-bezier(.2, .8, .2, 1) backwards; }
+  #ringRev { stroke-dasharray: 1 1; animation: pierscien 1.5s cubic-bezier(.45, 0, .2, 1) .1s backwards; }
+  #ticks, #labels { animation: pojaw .8s ease .9s backwards; }
+  #dialView:not([hidden]) ~ #dialExtras:not([hidden]) > * { animation: wejdz .6s cubic-bezier(.2, .8, .2, 1) backwards; }
+  #dialExtras > :nth-child(2) { animation-delay: .1s !important; } #dialExtras > :nth-child(3) { animation-delay: .2s !important; }
+  #dialExtras > :nth-child(4) { animation-delay: .28s !important; } #dialExtras > :nth-child(n+5) { animation-delay: .36s !important; }
+  .row .box { animation: kafel .55s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .row .box:nth-child(2) { animation-delay: .07s; } .row .box:nth-child(3) { animation-delay: .14s; } .row .box:nth-child(4) { animation-delay: .21s; }
+
+  /* zmiana zakładki: widok wjeżdża łagodnie */
+  #v3:not([hidden]), #yearView:not([hidden]), #calView:not([hidden]) { animation: wejdz .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+
+  @keyframes wejdz { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes kafel { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+  @keyframes pojaw { from { opacity: 0; } }
+  @keyframes tarcza { from { opacity: 0; transform: scale(.92) rotate(-10deg); } }
+  @keyframes pierscien { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+}
+
+/* ===== Ekran chwili roku (przesilenie, równonoc) ===== */
+html.chw-otwarte { overflow: hidden; scrollbar-gutter: auto; }   /* bez miejsca na pasek: ekran sięga do prawej krawędzi */
+.chw {
+  --a: #ffd36a; --t: #f6ead8; --m: #b9b0d6; --k: rgba(255, 255, 255, .07);
+  position: fixed; inset: 0; z-index: 100; box-sizing: border-box;
+  display: grid; place-items: center;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  padding: max(20px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  color: var(--t);
+  background: radial-gradient(120% 70% at 50% 110%, #3a2f6b 0%, transparent 60%), linear-gradient(#07061a, #16123a 55%, #241d4f);
+  text-align: center;
+}
+.chw-lato { --t: #3b2408; --m: #7a5a33; --k: rgba(255, 255, 255, .55); --a: #e07a00;
+  background: radial-gradient(90% 60% at 50% 0%, #fff6c9 0%, transparent 70%), linear-gradient(#ffe7a3, #ffc66b 60%, #f6a04a); }
+/* równonoce: zmierzch, noc i dzień w równowadze; wiosną zielonkawy brzask, jesienią rdzawy zachód */
+.chw-wios, .chw-jes { --t: #f8f1e4; --m: #d6cce4; --k: rgba(255, 255, 255, .1); --a: #ffcf70;
+  background: radial-gradient(130% 45% at 50% 112%, #e9965c 0%, transparent 62%), linear-gradient(#141238, #2f2a63 55%, #4d3f7e); }
+.chw-wios { background: radial-gradient(130% 45% at 50% 112%, #f2b46a 0%, #7fae8a33 45%, transparent 62%), linear-gradient(#141238, #2f2a63 55%, #3f5277); }
+
+.chw-in { position: relative; width: min(440px, 100%); }
+.chw-kick { margin: 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--m); }
+.chw h2 { margin: 6px 0 4px; font-size: clamp(30px, 8vw, 42px); line-height: 1.05; font-weight: 700; letter-spacing: -.01em; }
+.chw-lead { margin: 0 auto; max-width: 36ch; color: var(--m); font-size: 15px; }
+.chw-svg { display: block; width: min(300px, 78vw); height: auto; margin: 10px auto 2px; overflow: visible; }
+
+.chw-orb { fill: none; stroke: var(--m); stroke-opacity: .35; stroke-width: 1; }
+.chw-kreski line { stroke: var(--m); stroke-opacity: .55; stroke-width: 1; }
+.chw-kreski line.chw-pkt { stroke-opacity: .9; stroke-width: 2; }
+.chw-trop { fill: none; stroke: var(--a); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 0; opacity: .75; }
+.chw-ziemia { fill: #7fb6ff; stroke: #fff; stroke-width: 1.5; }
+.chw-noc { fill: none; stroke: color-mix(in srgb, var(--m) 24%, transparent); stroke-width: 18; }
+.chw-lato .chw-noc { stroke: #5a3f7a; stroke-opacity: .6; }
+.chw-opp { fill: none; stroke: var(--t); stroke-opacity: .45; stroke-width: 1.4; stroke-dasharray: 3 4; transform: translateZ(0); }
+.chw-dzien { fill: none; stroke: url(#chwG); stroke-width: 18; stroke-linecap: butt; stroke-dasharray: 1 1; }
+.chw-slonce { fill: #fff3c4; stroke: #ffb02e; stroke-width: 2.5; }
+.chw-mid { font-size: 40px; font-weight: 700; fill: var(--t); text-anchor: middle; }
+.chw-mid2 { font-size: 12px; fill: var(--m); text-anchor: middle; letter-spacing: .06em; text-transform: uppercase; }
+
+.chw-big b { display: block; font-size: 30px; font-weight: 700; color: var(--a); font-variant-numeric: tabular-nums; }
+.chw-big span { font-size: 13px; color: var(--m); }
+
+.chw-fakty { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 14px; }
+.chw-fakty > div { background: var(--k); border-radius: 16px; padding: 12px 6px 10px; backdrop-filter: blur(4px); }
+.chw-fakty b { display: block; font-size: 19px; white-space: nowrap; }
+.chw-fakty span { display: block; font-size: 12px; line-height: 1.25; margin-top: 2px; }
+.chw-fakty small { display: block; font-size: 11px; color: var(--m); margin-top: 4px; }
+
+.chw-chwila { margin: 0 0 16px; font-size: 13px; color: var(--m); }
+.chw-chwila b { color: var(--t); white-space: nowrap; }
+
+.chw-dalej {
+  font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+  padding: 12px 26px; border: 0; border-radius: 999px;
+  background: var(--a); color: #2b1600;
+  box-shadow: 0 10px 30px -10px var(--a);
+  transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), box-shadow .28s;
+}
+.chw-dalej span { display: inline-block; transition: transform .28s; }
+.chw-dalej:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 14px 34px -10px var(--a); }
+.chw-dalej:hover span { transform: translateX(4px); }
+.chw-dalej:focus-visible, .chw-x:focus-visible { outline: 2px solid var(--t); outline-offset: 3px; }
+.chw-x {
+  position: fixed; top: max(10px, env(safe-area-inset-top)); right: 12px;
+  width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--k); color: var(--t); font-size: 24px; line-height: 1;
+}
+
+/* gwiazdy (zima i równonoce; latem prawie niewidoczne) */
+.chw-gwiazdy { position: fixed; inset: 0; pointer-events: none; }
+.chw-gwiazdy i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; opacity: .7; }
+.chw-lato .chw-gwiazdy { display: none; }
+.chw-wios .chw-gwiazdy, .chw-jes .chw-gwiazdy { clip-path: inset(0 0 45% 0); }
+
+/* plakietka pod nagłówkiem */
+.chw-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 8px auto 0; padding: 5px 14px;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  color: #f6ead8; background: linear-gradient(120deg, #16123a, #3a2f6b);
+  border: 1px solid color-mix(in srgb, #ffd36a 60%, transparent); border-radius: 999px;
+  box-shadow: 0 6px 18px -8px #3a2f6b;
+  transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), box-shadow .28s;
+}
+.chw-chip span { color: #ffd36a; }
+.chw-chip:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -8px #3a2f6b; }
+.chw-chip + .where { margin-top: 8px; }
+
+@media (max-width: 420px) {
+  .chw-fakty { gap: 6px; }
+  .chw-fakty > div { padding: 10px 4px 8px; border-radius: 14px; }
+  .chw-fakty b { font-size: 16px; }
+  .chw-fakty span { font-size: 11px; }
+  .chw-big b { font-size: 26px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chw { animation: chwIn .8s ease backwards; }
+  .chw-in > * { animation: wejdz .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .chw-kick { animation-delay: .15s !important; } .chw h2 { animation-delay: .25s !important; } .chw-lead { animation-delay: .35s !important; }
+  .chw-svg { animation: chwSvg 1.2s cubic-bezier(.2, .8, .2, 1) .3s backwards !important; }
+  .chw-big { animation-delay: 1.3s !important; }
+  .chw-fakty { animation: none !important; }
+  .chw-fakty > div { animation: kafel .6s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  .chw-fakty > div:nth-child(1) { animation-delay: 1.5s; } .chw-fakty > div:nth-child(2) { animation-delay: 1.62s; } .chw-fakty > div:nth-child(3) { animation-delay: 1.74s; }
+  .chw-chwila { animation-delay: 1.9s !important; } .chw-dalej { animation-delay: 2s !important; }
+  .chw-trop { animation: pierscienW 1.8s cubic-bezier(.45, 0, .2, 1) .5s backwards; }
+  .chw-ziemia { animation: pojaw .4s ease 2.1s backwards, ziemia 2.6s ease-in-out 2.5s infinite; transform-box: fill-box; transform-origin: center; }
+  .chw-dzien { animation: pierscienW 1.6s cubic-bezier(.45, 0, .2, 1) .8s backwards; }
+  .chw-opp { animation: pojaw 1s ease .6s backwards; }
+  .chw-gwiazdy i { animation: migot 3.2s ease-in-out var(--d) infinite; }
+  .chw.chw-wyjscie { animation: chwOut .5s cubic-bezier(.5, 0, .7, .3) forwards; }
+
+  @keyframes chwIn { from { opacity: 0; } }
+  @keyframes chwOut { to { opacity: 0; transform: scale(1.06); filter: blur(6px); } }
+  @keyframes chwSvg { from { opacity: 0; transform: scale(.8) rotate(-30deg); } }
+  @keyframes pierscienW { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes ziemia { 50% { transform: scale(1.35); } }
+  @keyframes migot { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chw.chw-wyjscie { display: none; }
+}

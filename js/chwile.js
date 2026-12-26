@@ -227,17 +227,18 @@ var Chwile = (function () {
   function part(k, i) { return t(k).split("|")[i] }
   function sIdx(q) { return lat < 0 ? (q + 2) % 4 : q }   // nazwy za półkulą, jak w js/orbitwheel.js
   function dateTxt(ms, o) { o = o || { day: "numeric", month: "long" }; if (tz) o.timeZone = tz; return new Date(ms).toLocaleDateString(loc(), o) }
+  function ltr(x) { return "\u2066" + x + "\u2069" }   // liczby z jednostkami w arabskim: bez przestawiania
   function hm(ms) {   // 7 h 42 min
     var m = Math.round(Math.abs(ms) / 6e4), h = Math.floor(m / 60);
-    return (h ? h + " h " + (m % 60 < 10 && h ? "0" : "") : "") + (m % 60) + " min"
+    return ltr((h ? h + " h " + (m % 60 < 10 && h ? "0" : "") : "") + (m % 60) + " min")
   }
   function diffTxt(ms) {   // +3 s, −41 min, +1 h 05 min
     var s = ms > 0 ? "+" : ms < 0 ? "−" : "±", a = Math.abs(ms);
-    return s + (a < 6e4 ? Math.round(a / 1000) + " s" : a < 36e5 ? Math.round(a / 6e4) + " min" : hm(a))
+    return ltr(s + (a < 6e4 ? Math.round(a / 1000) + " s" : a < 36e5 ? Math.round(a / 6e4) + " min" : hm(a)))
   }
   function minSec(ms) {   // 3 min 40 s
     var a = Math.round(Math.abs(ms) / 1000);
-    return (a >= 60 ? Math.floor(a / 60) + " min " : "") + (a % 60) + " s"
+    return ltr((a >= 60 ? Math.floor(a / 60) + " min " : "") + (a % 60) + " s")
   }
 
   // światło doby n: długość dnia (ms), wysokość Słońca w górowaniu
@@ -251,10 +252,11 @@ var Chwile = (function () {
   function setTurn(n, winter) {
     var best = null, bv = null;
     for (var i = -25; i <= 25; i++) {
-      var p = sunDayParts(n + i); if (p.set - p.rise < 6e4) return "";
-      var o = tzParts(p.set), v = o.hour * 60 + o.minute + (o.second || 0) / 60;
+      var p = sunDayParts(n + i); if (p.set - p.rise < 6e4 || p.set - p.rise > p.b - p.a - 6e4) return "";   // noc albo dzień polarny
+      var o = tzParts(p.set), v = o.hour * 60 + o.minute + (o.second || 0) / 60 + 1440 * (localDay(p.set) - localDay(sunNoon(n + i)));   // zachód po północy należy do poprzedniej daty
       if (bv === null || (winter ? v < bv : v > bv)) { bv = v; best = n + i }
     }
+    if (Math.abs(best - n) === 25) return "";   // brzeg okna (tropiki): prawdziwe odwrócenie jest dalej
     var k = (winter ? 0 : 2) + (best > n ? 1 : 0);
     return part("chwSet", k).replace("{d}", dateTxt(sunNoon(best), { day: "numeric", month: "short" }))
   }
@@ -371,7 +373,7 @@ var Chwile = (function () {
       '<p class="chw-lead">' + part("chwLead", q) + '</p>' +
       svg(c, d) +
       '<div class="chw-big"><b>' + (polar ? t(polar) : hm(d.L.len)) + '</b><span>' + (polar ? "" : t("chwLight") + ' · ' + t("chwArc").replace("{a}", Math.round(d.L.len / d.L.full * 360))) + '</span></div>' +
-      '<div class="chw-fakty"><div>' + f1 + '</div><div>' + f2 + '</div><div>' + f3 + '</div></div>' +
+      (polar && !equ && Math.abs(d.month) < 6e4 ? '<div class="chw-fakty" style="grid-template-columns:1fr 1fr">' : '<div class="chw-fakty"><div>' + f1 + '</div>') + '<div>' + f2 + '</div><div>' + f3 + '</div></div>' +
       '<p class="chw-chwila" aria-live="off">' + moment(c, now) + '</p>' +
       '<button type="button" class="chw-dalej">' + t("chwGo") + ' <span aria-hidden="true">→</span></button>' +
       '</div>' +
@@ -383,6 +385,7 @@ var Chwile = (function () {
     box.querySelector(".chw-dalej").focus({ preventScroll: true });
     box.querySelector(".chw-dalej").onclick = close;
     box.querySelector(".chw-x").onclick = close;
+    box.tabIndex = -1;   // klik w tło zostawia fokus w oknie, więc Escape dalej działa
     box.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); close() }
       if (e.key === "Tab") {   // fokus zostaje w oknie
@@ -422,6 +425,14 @@ var Chwile = (function () {
     chip.innerHTML = '<span aria-hidden="true">✦</span> ' + part("chwN", sIdx(cur.p)) + ' · ' + clockTxt(cur.ms)
   }
 
+  // inne miejsce albo nowa doba: plakietka zawsze mówi o dzisiejszej chwili oglądanego miejsca (w podglądzie zostaje)
+  function refresh() {
+    if (box) return;
+    if (!fakeNow) cur = find(Date.now());
+    if (cur) showChip(); else if (chip) { chip.remove(); chip = null }
+  }
+  setInterval(refresh, 6e4);
+
   var fakeNow = null;
   function start() {
     var m = /[?&]chwila=(0|90|180|270)\b/.exec(location.search), c;
@@ -437,6 +448,7 @@ var Chwile = (function () {
   setLang = function (l) { setLang0(l); if (chip) showChip() };
 
   return {
-    open: function () { if (cur) open(cur, fakeNow) }
+    open: function () { if (cur) open(cur, fakeNow) },
+    refresh: refresh
   }
 })();

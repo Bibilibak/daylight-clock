@@ -310,6 +310,8 @@ button {
   padding: 6px 12px;
 }
 
+.mgrp { margin: 16px 4px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+
 .where {
   font-size: 13px;
   color: var(--mut);
@@ -317,50 +319,31 @@ button {
 }
 .lightH[hidden] + .where { margin: 4px 0 30px; }   /* Kalendarz bez odczytu pod tytułem: miejsce tuż pod tytułem, odstęp przed kalendarzem */
 
-/* miejsce u góry każdej zakładki: „zmień” rozwija wyszukiwarkę miast, lokalizację i współrzędne */
-.linkbtn { background: none; border: 0; padding: 0 2px; color: var(--sun); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+/* miejsce u góry każdej zakładki: kliknięcie nazwy rozwija wyszukiwarkę, listę miejsc, lokalizację i współrzędne */
 .placebox { max-width: 380px; margin: 0 auto 14px; padding: 10px; background: var(--card); border-radius: 14px; }
 .placebox .place { margin-bottom: 6px; }
 .placebox .results button { background: var(--bg); }
 .prow { flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
-.prow #loc { flex: 1 1 100%; }   /* lokalizacja w osobnym wierszu, pod nią współrzędne */
+.prow #loc { flex: 1 1 100%; background: none; color: var(--fg); border: 1px solid var(--arc); }   /* lokalizacja w osobnym wierszu, pod nią współrzędne */
 .prow input { width: 6.5em; flex: 1 1 5em; min-width: 0; }
 /* zapisane miejsca: nazwa miejsca rozwija listę, ☆ zapisuje, w podglądzie linijka na kolor słońca */
 .where { position: relative; }
-.wherebtn { background: none; border: 0; padding: 0 2px; color: inherit; font: inherit; cursor: pointer; }
-.wherebtn::after { content: " ▾"; font-size: 10px; }
-.wherebtn:hover, .wherebtn[aria-expanded="true"] { color: var(--fg); }
-.where.peek .wherebtn { color: var(--sun); font-weight: 600; }
-.starbtn { background: none; border: 0; padding: 0 4px; color: var(--mut); font: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
-.starbtn[aria-pressed="true"] { color: var(--sun); }
-.housebtn { font-size: 17px; }
-.housebtn[aria-disabled="true"] { color: var(--sun); cursor: default; }   /* to już jest Twoje miejsce */
-#pickList {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 30;
-  min-width: 220px;
-  max-width: calc(100vw - 32px);
-  max-height: 60vh;
-  overflow-y: auto;
-  margin: 0;
-  padding: 5px;
-  list-style: none;
-  text-align: left;
-  background: var(--bg);
-  border: 1px solid var(--arc);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(43, 33, 24, .18);
-}
-#pickList:focus { outline: none; }
-#pickList li { padding: 7px 12px; border-radius: 9px; font-size: 13px; color: var(--fg); cursor: pointer; }
-#pickList li.active { background: var(--card); }
-#pickList li[aria-selected="true"] { color: var(--sun); font-weight: 700; }
-#pickList li.hint { color: var(--mut); cursor: default; font-size: 12px; }
-[dir="rtl"] #pickList { text-align: right; }
-[dir="rtl"] #pickList li:not(.hint) { direction: ltr; unicode-bidi: isolate; text-align: right; }   /* współrzędne w tej samej kolejności co w linijce miejsca */
+.wherebtn { max-width: 100%; min-height: 40px; background: none; border: 1px solid transparent; border-radius: 999px; padding: 4px 14px; color: var(--fg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.where.big .wherebtn { font-size: 20px; font-weight: 700; }
+.wherebtn::after { content: " ▾"; font-size: 14px; color: var(--sun); }
+.wherebtn:hover, .wherebtn[aria-expanded="true"] { background: var(--card); border-color: var(--arc); }
+.where.peek .wherebtn { color: var(--sun); }   /* podgląd: to nie jest Twoje miejsce */
+/* lista miejsc w panelu: cały wiersz jest przyciskiem, × usuwa */
+.pllist { margin: 6px 0; }
+.plrow { display: flex; align-items: center; border-radius: 10px; }
+.plrow.on { background: var(--bg); }
+.plname, .pldel { background: none; border: 0; color: var(--fg); font: inherit; min-height: 44px; cursor: pointer; border-radius: 10px; }
+.plname { flex: 1; min-width: 0; padding: 0 12px; font-size: 15px; text-align: start; }
+.plrow.on .plname { color: var(--sun); font-weight: 700; }
+.pldel { width: 44px; flex: none; font-size: 20px; color: var(--mut); }
+@media (hover: hover) { .plname:hover, .pldel:hover { background: var(--bg); } }
+.plhome { width: 100%; min-height: 44px; margin: 0 0 6px; padding: 6px 12px; background: var(--sun); color: var(--on-sun); border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.plhome[hidden] { display: none; }
 .pmsg { margin-top: 6px; font-size: 13px; color: var(--mut); }
 .pmsg:empty { display: none; }
 .dseg { margin: 30px 0 8px; }   /* zakładka Doba: Tarcza / 3D */

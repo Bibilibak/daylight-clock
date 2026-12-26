@@ -19,7 +19,7 @@ var Anim = (function () {
       if (t0 === null) t0 = ts;
       var x = Math.min(1, (ts - t0) / DUR);
       placeSun(dialDeg * ease(x));
-      if (x < 1) requestAnimationFrame(frame); else { busy = false; placeSun(dialDeg) }
+      if (x < 1) requestAnimationFrame(frame); else { busy = false; tick() }
     }
     requestAnimationFrame(frame)
   }

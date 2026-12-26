@@ -51,7 +51,7 @@ Wysuwany panel z filtrami (przy przewiniętej stronie ☰ czeka w rogu ekranu), 
 - Wyszukiwanie miasta po nazwie,
 - „Użyj mojej lokalizacji”,
 - albo ręczne wpisanie współrzędnych.
-- ☆ zapisuje miejsce na liście, a kliknięcie nazwy miejsca rozwija listę zapisanych miejsc do szybkiego podglądu. ⌂ ustawia oglądane miejsce jako Twoje.
+- Kliknięcie nazwy miejsca otwiera wyszukiwarkę i listę miejsc. Wybrane miasta zapisują się na liście same, × je usuwa. ⌂ to Twoje miejsce; inne są podglądem, dopóki nie klikniesz „Ustaw jako moje miejsce”.
 
 ## Języki
 Polski, English, Español, Deutsch, Français, Italiano, Português, Українська, العربية.

@@ -177,7 +177,11 @@ var Astro = (function () {
       '<span>' + lbl + (sub ? '<small>' + sub + '</small>' : '') + '</span></label>'
   }
   function menuHtml() {
-    var h = '<div class="mhead"><b id="menuT">' + t("zTitle") + '</b><button class="mclose" data-z="close" aria-label="' + t("zClose") + '">×</button></div>' +
+    var h = '<div class="mhead"><b id="menuT">' + t("zMenu") + '</b><button class="mclose" data-z="close" aria-label="' + t("zClose") + '">×</button></div>' +
+      '<div class="mgrp">' + t("xTitle") + '</div>' +   // najpierw dodatki (js/weather.js, js/extras.js), astrologia pod nimi
+      chk("weather", t("xWx"), t("xWxD"), false, true) + chk("hours", t("xHours"), t("xHoursD"), false, true) +
+      chk("vitd", t("xVitD"), t("xVitDD"), false, true) + chk("cycle", t("xCyc"), t("xCycD"), false, true) +
+      '<div class="mgrp">' + t("zTitle") + '</div>' +
       chk("sun", t("zSigns"), t("zSignsD"), false, true) +   // jeden filtr: znaki Słońca i Księżyca razem z ich zmianami
       chk("venus", t("zVenus"), t("zVenusD"), false, true) +   // cykl Wenus: kafelek pod Księżycem i przejścia w kalendarzu
       '<fieldset class="msys"><legend>' + t("zSys") + '</legend>';
@@ -186,9 +190,7 @@ var Astro = (function () {
         '<span><b>' + t("zs_" + k) + '</b><small>' + t("zd_" + k) + '</small></span></label>';
       if (k === "ecl13") h += chk("moonSky", t("zMoonSky"), t("zMoonSkyD"), st.sys !== "ecl13")   // podfiltr gwiazdozbiorów: zawsze widoczny, działa tylko przy nich
     });
-    return h + '</fieldset><p class="mnote">' + t("zAyanNote") + '</p>' +
-      '<fieldset class="msys mext"><legend>' + t("xTitle") + '</legend>' +   // dodatki (js/extras.js)
-      chk("weather", t("xWx"), t("xWxD"), false, true) + chk("hours", t("xHours"), t("xHoursD"), false, true) + chk("vitd", t("xVitD"), t("xVitDD"), false, true) + chk("cycle", t("xCyc"), t("xCycD"), false, true) + '</fieldset>'
+    return h + '</fieldset><p class="mnote">' + t("zAyanNote") + '</p>'
   }
   function render() {   // przerysowanie panelu z zachowaniem fokusu (zmiana języka albo systemu)
     var m = $("menu"), f = document.activeElement, k = f && m.contains(f) ? f.getAttribute("data-z") + "|" + (f.value || "") : null;

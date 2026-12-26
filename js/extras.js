@@ -62,7 +62,7 @@ var Extras = (function () {
         '<p class="vdtxt"><b>' + esc(t("vdDoseNo")) + '</b></p>'
     } else
       h += '<div class="vdbig">' + esc(t("vdNone")) + '</div>' +
-        '<div class="vdsub">' + esc(t("vdMax").replace("{m}", num(Math.max(0, m), 1) + "°")) + '</div>' +
+        '<div class="vdsub">' + esc(t("vdMax").replace("{m}", num(m, 1).replace("-", "−") + "°")) + '</div>' +
         '<p class="vdtxt"><b>' + esc(t("vdDose")) + '</b></p>';
     h += '<p class="vdtxt">' + esc(yr === "all" ? t("vdYearAll") : yr === "none" ? t("vdYearNo") :
       t("vdYear").replace("{a}", dateTxt(yr[0])).replace("{b}", dateTxt(yr[1]))) + '</p>' +
@@ -90,7 +90,7 @@ var Extras = (function () {
     if (g.getUTCDate() !== d || g.getUTCMonth() !== m - 1) return null;
     if (!(L >= 20 && L <= 45) || !(P >= 1 && P <= 10)) return null;
     var s = zoned(y, m - 1, d, 12, 0);
-    return s > Date.now() ? null : { s: s, L: L, P: P }
+    return localDay(s) > localDay(Date.now()) ? null : { s: s, L: L, P: P }
   }
   function moonPh(ms) {   // { f: ułamek miesiąca księżycowego 0..1, age: dni od nowiu, len }
     var c = lunarCycle(new Date(ms));
@@ -112,8 +112,8 @@ var Extras = (function () {
     cKey = key;
     var out = $("cycOut");
     if (!v) { out.innerHTML = '<p class="cnote">' + esc(t(cy.dd || cy.mm || cy.yy ? "cycBad" : "cycHint")) + '</p>'; return }
-    var ms = now.getTime(), done = Math.floor((ms - v.s) / (v.L * DAY)), s0 = v.s + done * v.L * DAY,   // początek bieżącego cyklu (przewidywany, jeśli minął już cały)
-      day = Math.floor((ms - s0) / DAY) + 1, N = 6, starts = [], i;
+    var ms = now.getTime(), dd = localDay(ms) - localDay(v.s), done = Math.floor(dd / v.L), s0 = v.s + done * v.L * DAY,   // początek bieżącego cyklu (przewidywany, jeśli minął już cały)
+      day = dd - done * v.L + 1, N = 6, starts = [], i;
     for (i = 0; i < N; i++) starts.push(v.s + i * v.L * DAY);
     if (done >= N - 1) for (i = 1; i < N; i++) starts[i] = s0 + (i - 1) * v.L * DAY;   // wpisana dawno: pokaż wpisaną i bieżące
     // koło: miesiąc księżycowy, nów u góry, zgodnie ze wskazówkami zegara
@@ -124,7 +124,7 @@ var Extras = (function () {
     var rows = "";
     starts.forEach(function (s, j) {
       var a = moonPh(s), b = moonPh(s + v.P * DAY), rr = 84 - j * 8, f0 = a.f, f1 = b.f < f0 ? b.f + 1 : b.f,
-        p0 = P2(f0, rr), p1 = P2(f1, rr), past = s <= ms, op = past ? 1 : .55;
+        p0 = P2(f0, rr), p1 = P2(f1, rr), past = localDay(s) <= localDay(ms), op = past ? 1 : .55;
       svg += '<path d="M' + p0.join(" ") + ' A' + rr + ' ' + rr + ' 0 ' + (f1 - f0 > .5 ? 1 : 0) + ' 1 ' + p1.join(" ") + '" fill="none" stroke="#d6457a" stroke-width="6" stroke-linecap="round" opacity="' + op + '"' +
         (past ? '' : ' stroke-dasharray="2 3"') + '/>' +
         '<circle cx="' + p0[0] + '" cy="' + p0[1] + '" r="3.4" fill="' + (past ? "#d6457a" : "var(--bg)") + '" stroke="#d6457a" stroke-width="1.5"/>';

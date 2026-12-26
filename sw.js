@@ -6,7 +6,7 @@
    odpowiedź z sieci i tak trafia potem do pamięci. Inne domeny (wyszukiwarka miast Open-Meteo) idą zawsze przez sieć.
    Pamięć podręczna jest wspólna dla całej domeny bibilibak.github.io, więc ten plik rusza tylko swoje wpisy („zegar-…”).
    Po zmianie tego pliku podnieś CACHE, żeby stare pliki zostały usunięte. */
-var PREFIX = "zegar-", CACHE = PREFIX + "2";
+var PREFIX = "zegar-", CACHE = PREFIX + "3";
 
 function cache() { return caches.open(CACHE) }
 // zawsze świeża odpowiedź z serwera (z pominięciem pamięci HTTP przeglądarki, GitHub Pages trzyma ją 10 min)
@@ -49,7 +49,7 @@ self.addEventListener("fetch", function (e) {
     e.waitUntil(net.then(function (r) {
       if (!r.ok || r.redirected) return;
       var copy = r.clone();   // kopia od razu, zanim strona zacznie czytać odpowiedź
-      return cache().then(function (c) { return c.put("./", copy) })
+      return cache().then(function (c) { return storePage(c, copy) })
     }).catch(function () {}));
     e.respondWith(race(net, 4000).catch(function () {
       return cache().then(function (c) { return c.match("./") }).then(function (hit) { return hit || net })   // pamięć pusta: czekamy na sieć
@@ -74,6 +74,20 @@ self.addEventListener("fetch", function (e) {
   e.respondWith(work.then(function (w) { return w.res }));
   e.waitUntil(work.then(function (w) { return w.bg }, function () {}))
 });
+
+// nowa strona trafia do pamięci dopiero razem ze swoimi plikami ?v=; gdy któregoś nie da się pobrać, zostaje stara,
+// kompletna wersja (inaczej następne otwarcie bez internetu dałoby stronę bez css i js)
+function storePage(c, r) {
+  return r.clone().text().then(function (html) {
+    var urls = [], m, re = /(?:href|src)="([^"#:]+\?v=[^"]+)"/g;
+    while ((m = re.exec(html))) urls.push(m[1].replace(/&amp;/g, "&"));
+    return Promise.all(urls.map(function (u) {
+      return c.match(u).then(function (hit) {
+        return hit || fetch(u).then(function (x) { if (!x.ok) throw new Error(u + " " + x.status); return c.put(u, x) })
+      })
+    }))
+  }).then(function () { return c.put("./", r) })
+}
 
 // odpowiedź z sieci albo błąd po ms milisekundach (słaby zasięg: lepiej szybko pokazać zapisaną stronę)
 function race(net, ms) {

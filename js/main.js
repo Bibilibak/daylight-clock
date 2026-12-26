@@ -459,7 +459,7 @@ function tick() {
     }
   }
   venusDial(now, nd);
-  if ($("sinceL")) { $("sinceL").textContent = t("angleSun"); $("sinceD").textContent = t("modeRise") }
+  if ($("sinceL")) { $("sinceL").textContent = t("angleSun"); $("sinceD").textContent = polar ? t("degPolar").replace("{a}", "").trim() : t("modeRise") }
   if ($("dayArc")) $("dayArc").textContent = t("dialDay").replace("{a}", Math.round(sd));   // stopnie światła = łuk dnia na tarczy (w środku tarczy, pod odczytem)
   $("deg").textContent = deg.toFixed(1) + "°";
   $("nd").textContent = (90 - Math.abs(lat - sol(gam(new Date(cyc.noon))).dc / R)).toFixed(1) + "°";   // największa wysokość tego dnia (deklinacja w chwili górowania)
@@ -471,14 +471,21 @@ function tick() {
 
 /* ===== Lokalizacja ===== */
 function refreshViews() { if (window.YearClock) YearClock.render(); if (window.Cal) Cal.render(); updateHead() }
-// panel miejsca pod linijką ze współrzędnymi (w każdej zakładce): „zmień” otwiera, wybór miejsca zamyka
+// Panel miejsca: otwiera i zamyka go kliknięcie nazwy miejsca (w każdej zakładce); wybór miejsca, Escape i klik obok zamykają
 function openPlace(open) {
   $("placeBox").hidden = !open;
-  $("placeBtn").setAttribute("aria-expanded", open ? "true" : "false");
-  $("placeBtn").textContent = t(open ? "placeClose" : "placeChange");
-  if (open) $("city").focus(); else placeMsg("")
+  $("where").setAttribute("aria-expanded", open ? "true" : "false");
+  if (!open) { placeMsg(""); return }
+  drawPlaces();
+  if (window.matchMedia && matchMedia("(hover: hover)").matches) $("city").focus()   // na telefonie klawiatura zasłoniłaby listę
 }
-$("placeBtn").onclick = function () { Picker.open(false); openPlace($("placeBox").hidden) };
+$("where").onclick = function () { openPlace($("placeBox").hidden) };
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("placeBox").hidden && $("menu").hidden) { openPlace(false); $("where").focus() }
+});
+document.addEventListener("click", function (e) {   // closest po usunięciu wiersza z listy nic by nie znalazł, stąd isConnected
+  if (!$("placeBox").hidden && e.target.isConnected && !e.target.closest("#placeBox, #whereBox, #langBox")) openPlace(false)
+});
 var pmsgKey = "";   // komunikat w panelu miejsca (klucz tłumaczenia, żeby zmiana języka go przetłumaczyła)
 function placeMsg(k) { pmsgKey = k; $("pmsg").textContent = k ? t(k) : "" }
 // look = true: tylko podgląd zapisanego miejsca (nie zapisuje się jako Twoje miejsce, po odświeżeniu strona wraca do domu);
@@ -494,12 +501,15 @@ function apply(look) {
   monthSel = null;                       // nowe miejsce: cykl może mieć inną liczbę dni, zaznaczenie wraca na dziś
   if ($("mgrid")) buildMonthScale();   // ikony faz zależą od półkuli
   tick();
-  refreshViews()
+  refreshViews();
+  if (window.Chwile) Chwile.refresh();   // plakietka przesilenia zależy od miejsca
+  if (window.Anim) Anim.sky()
 }
 
-/* ===== Zapisane miejsca: szybki przeskok do rzadko oglądanych miejsc =====
-   Lista w localStorage "swp" ([{ lat, lon, name, tz }]), dodawana i usuwana gwiazdką przy bieżącym miejscu.
-   Twoje miejsce (home) stoi zawsze na górze listy; inne miejsce jest tylko podglądem (powrót przez wybór ⌂ z listy). */
+/* ===== Lista miejsc =====
+   Każde wybrane miasto samo trafia na listę (localStorage "swp": [{ lat, lon, name, tz }]); × je usuwa.
+   Twoje miejsce (home, ⌂) stoi zawsze na górze i po odświeżeniu strony wraca; inne miejsca to podgląd (peek),
+   dopóki nie klikniesz „Ustaw jako moje miejsce”. */
 var home = null, peek = false, saved = [];
 // czytane od nowa przed każdą zmianą listy, żeby druga otwarta karta nie nadpisała tego, co zapisała ta
 function loadSaved() {
@@ -515,50 +525,73 @@ loadSaved();
 function samePlace(a, b) { return !!a && !!b && Math.abs(a.lat - b.lat) < 1e-3 && Math.abs(a.lon - b.lon) < 1e-3 }
 function placeLabel(p) { return p.name || p.lat + "°, " + p.lon + "°" }
 function hereP() { return { lat: lat, lon: lon, name: place, tz: tz } }
-function savedIdx() { for (var i = 0; i < saved.length; i++) if (samePlace(saved[i], hereP())) return i; return -1 }
 function storeSaved() { try { localStorage.setItem("swp", JSON.stringify(saved)) } catch (e) {} }
 
 function showWhere() {
-  // jedno z dwóch: nazwa miejsca albo (gdy jej nie ma) współrzędne; w Dobie nazwa jest w nagłówku, więc tu współrzędne
-  var xy = lat + "°, " + lon + "°";
-  $("where").textContent = "📍 " + (place && !isDay(curView) ? place : xy);
-  $("where").title = xy;
+  $("where").textContent = "📍 " + placeHead();
+  $("where").title = lat + "°, " + lon + "°";
+  $("where").setAttribute("aria-label", placeHead() + ", " + t("placeChange"));
   $("whereBox").classList.toggle("peek", peek);
-  if (isDay(curView)) $("lightH").textContent = placeHead();   // nagłówek Doby = oglądane miejsce
-  var on = savedIdx() >= 0;
-  $("starBtn").textContent = on ? "★" : "☆";
-  $("starBtn").setAttribute("aria-pressed", on ? "true" : "false");
-  $("starBtn").title = t(on ? "starDel" : "starAdd");
-  $("starBtn").setAttribute("aria-label", $("starBtn").title);
-  $("houseBtn").setAttribute("aria-disabled", peek ? "false" : "true");   // ⌂ świeci (i nic nie robi), gdy to Twoje miejsce
-  $("houseBtn").title = t(peek ? "houseSet" : "houseIs");
-  $("houseBtn").setAttribute("aria-label", $("houseBtn").title)
+  $("whereBox").classList.toggle("big", isDay(curView))   // w Dobie nazwa miejsca jest głównym nagłówkiem
 }
 
-// ⌂ w podglądzie: oglądane miejsce staje się Twoim miejscem; dotychczasowe trafia na listę, żeby go nie zgubić
-$("houseBtn").onclick = function () {
-  if (!peek) return;
-  var old = home;
+// wiersze panelu: ⌂ Twoje miejsce, potem pozostałe z × do usunięcia; w podglądzie przycisk „Ustaw jako moje miejsce”
+function drawPlaces() {
+  var box = $("placeList"); box.innerHTML = "";
+  [home].concat(saved.filter(function (p) { return !samePlace(p, home) })).forEach(function (p, k) {
+    var row = document.createElement("div"), b = document.createElement("button"), x;
+    row.className = "plrow" + (samePlace(p, hereP()) ? " on" : "");
+    b.className = "plname"; b.textContent = (k ? "" : "⌂ ") + placeLabel(p);
+    if (!k) b.title = t("houseIs");
+    if (samePlace(p, hereP())) b.setAttribute("aria-current", "true");
+    b.onclick = function () { if (samePlace(p, hereP())) openPlace(false); else jumpTo(p); $("where").focus() };
+    row.appendChild(b);
+    if (k) {
+      x = document.createElement("button");
+      x.className = "pldel"; x.textContent = "×"; x.title = t("starDel");
+      x.setAttribute("aria-label", t("starDel") + ": " + placeLabel(p));
+      x.onclick = function () { dropPlace(p) };
+      row.appendChild(x)
+    }
+    box.appendChild(row)
+  });
+  $("houseBtn").hidden = !peek;
+  $("houseBtn").textContent = "⌂ " + t("houseSet") + ": " + placeHead()
+}
+function dropPlace(p) {
   loadSaved();
-  if (!saved.some(function (p) { return samePlace(p, old) })) { saved.push(old); storeSaved() }
-  apply();
-  if (!$("pickList").hidden) Picker.fill()
-};
+  saved = saved.filter(function (q) { return !samePlace(q, p) });
+  storeSaved();
+  if (samePlace(p, hereP())) jumpTo(home);   // usunięte było właśnie oglądane: wracamy do Twojego miejsca
+  if (!$("placeBox").hidden) drawPlaces()
+}
+function keepPlace(p) {   // dopisz do listy, jeśli jeszcze go nie ma
+  loadSaved();
+  if (!saved.some(function (q) { return samePlace(q, p) })) { saved.push(p); storeSaved() }
+}
 
-// lista zmieniona w innej karcie: odśwież gwiazdkę i otwartą listę
+// p staje się Twoim miejscem; poprzednie (jeśli ma nazwę) zostaje na liście, żeby go nie zgubić
+function setHome(p) {
+  if (home.name && !samePlace(home, p)) keepPlace(home);
+  lat = p.lat; lon = p.lon; place = p.name; tz = p.tz;
+  apply()
+}
+$("houseBtn").onclick = function () { setHome(hereP()); $("where").focus() };
+
+// miejsce z wyszukiwarki albo z wpisanych współrzędnych: zapisujemy je na liście i pokazujemy.
+// Pierwszy wybór (zegar stoi jeszcze na ustawieniu fabrycznym) od razu jest Twoim miejscem.
+function choosePlace(p) {
+  if (!home.name && samePlace(home, { lat: 52.23, lon: 21.01 })) { setHome(p); return }
+  if (!samePlace(p, home)) keepPlace(p);
+  jumpTo(p)
+}
+
+// lista zmieniona w innej karcie
 window.addEventListener("storage", function (e) {
   if (e.key !== "swp" && e.key !== null) return;
-  loadSaved(); showWhere();
-  if (!$("pickList").hidden) Picker.fill()
-});
-
-$("starBtn").onclick = function () {
   loadSaved();
-  var i = savedIdx();
-  if (i >= 0) saved.splice(i, 1); else saved.push(hereP());
-  storeSaved(); showWhere();
-  if (!$("pickList").hidden) Picker.fill()
-};
+  if (!$("placeBox").hidden) drawPlaces()
+});
 
 // przeskok do miejsca p: Twoje miejsce = zwykły powrót, inne = podgląd
 function jumpTo(p) {
@@ -566,71 +599,19 @@ function jumpTo(p) {
   apply(!samePlace(p, home))
 }
 
-// lista zapisanych miejsc pod nazwą miejsca (mysz i klawiatura jak w liście języków)
-var Picker = (function () {
-  var btn = $("where"), list = $("pickList"), opts = [], items = [], act = 0;
-  function mark(i) {
-    if (!opts.length) return;
-    act = (i + opts.length) % opts.length;
-    opts.forEach(function (o, k) { o.classList.toggle("active", k === act) });
-    list.setAttribute("aria-activedescendant", opts[act].id);
-    if (!list.hidden) opts[act].scrollIntoView({ block: "nearest" })   // długa lista: zaznaczenie zawsze widoczne
-  }
-  function fill() {
-    items = [home].concat(saved.filter(function (p) { return !samePlace(p, home) }));
-    list.innerHTML = "";
-    items.forEach(function (p, k) {
-      var li = document.createElement("li");
-      li.id = "pick-" + k; li.setAttribute("role", "option");
-      li.textContent = (k ? "" : "⌂ ") + placeLabel(p);
-      li.setAttribute("aria-selected", samePlace(p, hereP()) ? "true" : "false");
-      list.appendChild(li)
-    });
-    if (items.length === 1) {   // poza Twoim miejscem nic nie ma (też gdy zapisane jest tylko ono)
-      var h = document.createElement("li");
-      h.className = "hint"; h.setAttribute("role", "presentation"); h.textContent = t("pickHint");
-      list.appendChild(h)
-    }
-    opts = [].slice.call(list.querySelectorAll("[role=option]"));
-    var cur = 0;
-    opts.forEach(function (o, k) { if (o.getAttribute("aria-selected") === "true") cur = k });
-    mark(cur)
-  }
-  function open(on) {
-    list.hidden = !on; btn.setAttribute("aria-expanded", on ? "true" : "false");
-    if (on) { fill(); list.focus() }
-  }
-  function choose(i) { open(false); btn.focus(); if (items[i] && !samePlace(items[i], hereP())) jumpTo(items[i]) }
-  btn.onclick = function () { open(list.hidden) };
-  btn.onkeydown = function (e) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(true) } };
-  list.onclick = function (e) { var o = e.target.closest("[role=option]"); if (o) choose(opts.indexOf(o)) };
-  list.onmousemove = function (e) { var o = e.target.closest("[role=option]"); if (o && opts.indexOf(o) !== act) mark(opts.indexOf(o)) };
-  list.onkeydown = function (e) {
-    if (e.key === "ArrowDown") { e.preventDefault(); mark(act + 1) }
-    else if (e.key === "ArrowUp") { e.preventDefault(); mark(act - 1) }
-    else if (e.key === "Home") { e.preventDefault(); mark(0) }
-    else if (e.key === "End") { e.preventDefault(); mark(opts.length - 1) }
-    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(act) }
-    else if (e.key === "Escape") { e.preventDefault(); open(false); btn.focus() }
-    else if (e.key === "Tab") open(false)
-  };
-  document.addEventListener("click", function (e) { if (!list.hidden && !$("whereBox").contains(e.target)) open(false) });
-  return { fill: fill, open: open }
-})();
-
 $("go").onclick = function () {
   var a = parseFloat($("lat").value), b = parseFloat($("lon").value),
     okA = isFinite(a) && a >= -90 && a <= 90, okB = isFinite(b) && b >= -180 && b <= 180;
   $("lat").setAttribute("aria-invalid", okA ? "false" : "true");
   $("lon").setAttribute("aria-invalid", okB ? "false" : "true");
   if (!okA || !okB) { placeMsg("badCoord"); return }   // szerokość -90..90, długość -180..180
-  lat = a; lon = b; place = ""; tz = ""; apply()
+  choosePlace({ lat: a, lon: b, name: "", tz: "" })
 };
 
 $("loc").onclick = function () {
   if (!navigator.geolocation) { placeMsg("noGeo"); return }
   navigator.geolocation.getCurrentPosition(
-    function (p) { lat = +p.coords.latitude.toFixed(3); lon = +p.coords.longitude.toFixed(3); place = ""; tz = ""; apply() },
+    function (p) { setHome({ lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3), name: "", tz: "" }) },
     function () { placeMsg("geoDenied") }
   )
 };
@@ -651,12 +632,9 @@ function showResults(list) {
     var b = document.createElement("button");
     b.textContent = cityLabel(c);
     b.onclick = function () {
-      lat = +(+c.latitude).toFixed(3);
-      lon = +(+c.longitude).toFixed(3);
-      place = [c.name, c.country || ""].filter(Boolean).join(", ");
-      tz = c.timezone || "";
       $("city").value = ""; box.innerHTML = "";
-      apply()
+      choosePlace({ lat: +(+c.latitude).toFixed(3), lon: +(+c.longitude).toFixed(3),
+        name: [c.name, c.country || ""].filter(Boolean).join(", "), tz: c.timezone || "" })
     };
     box.appendChild(b)
   })
@@ -702,9 +680,8 @@ function pickLang(l) {
   setLang(l);
   setMsg(msgKey);   // przetłumacz komunikat pod odczytem
   placeMsg(pmsgKey);
-  $("placeBtn").textContent = t($("placeBox").hidden ? "placeChange" : "placeClose");
-  showWhere();                                   // podpis gwiazdki
-  if (!$("pickList").hidden) Picker.fill();      // podpowiedź w liście zapisanych miejsc
+  showWhere();
+  if (!$("placeBox").hidden) drawPlaces();
   lastL = "";       // wymuś odrysowanie listy wydarzeń
   if ($("cityres")) $("cityres").innerHTML = "";   // stare wyniki były w poprzednim języku
   if ($("mgrid")) buildMonthScale();            // nazwy rzędów i faz w siatce
@@ -906,14 +883,14 @@ function orbitSvg(c, ms) {
    Każda zakładka ma własny nagłówek: tytuł i główny odczyt (Doba: stopnie światła, Rok: miejsce Ziemi na orbicie,
    Kalendarz: dzisiejsza data w kalendarzu klimatycznym). Miejsce jest wspólne i stoi u góry każdej zakładki. */
 var curView = "dial", dayView = "dial";   // dayView: ostatni widok zakładki Doba
-function placeHead() { return place || lat + "°, " + lon + "°" }   // nagłówek zakładki Doba: oglądane miejsce
+function placeHead() { return place || lat + "°, " + lon + "°" }   // oglądane miejsce: nazwa albo współrzędne
 try { if (localStorage.getItem("view") === "3d") dayView = "3d" } catch (e) {}
 function isDay(v) { return v === "dial" || v === "3d" }
 function updateHead() {
   var v = curView;
-  $("lightH").hidden = v === "cal";   // Kalendarz: sam tytuł, dzisiejszy dzień podświetla siatka
+  $("lightH").hidden = v !== "year";   // Doba: nagłówkiem jest nazwa miejsca (#where); Kalendarz: sam tytuł, dzisiejszy dzień podświetla siatka
   $("hTitle").textContent = v === "year" && window.OrbitWheel ? OrbitWheel.title() : t(v === "cal" ? "calHeadT" : "title");
-  $("lightH").textContent = isDay(v) ? placeHead() : v === "year" && window.OrbitWheel ? OrbitWheel.head() : v === "cal" && window.Cal ? Cal.head() : ""
+  $("lightH").textContent = v === "year" && window.OrbitWheel ? OrbitWheel.head() : v === "cal" && window.Cal ? Cal.head() : ""
 }
 function showView(v) {
   curView = v;
@@ -930,7 +907,7 @@ function showView(v) {
   if (v === "year" && window.YearClock) YearClock.render();
   if (v === "cal" && window.Cal) Cal.render();
   if (window.Sun3D) Sun3D.refresh();
-  showWhere();   // linijka miejsca: w Dobie bez nazwy
+  showWhere();   // nazwa miejsca: w Dobie większa
   updateHead()
 }
 if ($("dialBtn")) $("dialBtn").onclick = function () { showView("dial") };
@@ -955,6 +932,7 @@ apply();
 setInterval(tick, 1000);
 // Przywróć ostatni widok po odświeżeniu - dopiero po załadowaniu wszystkich skryptów (zegar roku, 3D, kalendarz)
 window.addEventListener("load", function () {
+  tick();            // dodatki (godziny, witamina D, Wenus, pogoda) ładują się po main.js: pokaż je od razu
   renderMoonDet();   // data kalendarza orbity w kafelku Księżyca (calendar.js ładuje się po main.js)
   var sv = null;
   try { sv = localStorage.getItem("view") } catch (e) {}

@@ -9,11 +9,11 @@ var Astro = (function () {
     state: function () { return {} }, refreshLang: function () {}, ring: function () { return null }, legend: function () { return "" },
     span: function () { return null }, tile: function () { return "" }, dotsTitle: function () { return "" }, moonAt: function () { return "" } };   // strona bez panelu ☰
   var SYS = ["trop", "sid", "ecl13"],
-    st = { sun: false, moon: false, sys: "trop", moonSky: false, changes: false, venus: false, hours: false, vitd: false, cycle: false };
+    st = { sun: false, moon: false, sys: "trop", moonSky: false, changes: false, venus: false, hours: false, vitd: false, cycle: false, weather: false };
   try {
     var s = JSON.parse(localStorage.getItem("astro") || "null");
     if (s && typeof s === "object") {
-      ["sun", "moon", "moonSky", "changes", "venus", "hours", "vitd", "cycle"].forEach(function (k) { st[k] = s[k] === true });
+      ["sun", "moon", "moonSky", "changes", "venus", "hours", "vitd", "cycle", "weather"].forEach(function (k) { st[k] = s[k] === true });
       st.sun = st.moon = st.changes = st.sun || st.moon || st.changes;   // jeden filtr „Znaki zodiaku” (dawniej trzy osobne)
       if (s.sys === "sky") { st.sys = "ecl13"; st.moonSky = true }   // zapis pierwszej wersji (osobny system „na niebie”)
       else if (SYS.indexOf(s.sys) >= 0) st.sys = s.sys
@@ -188,7 +188,7 @@ var Astro = (function () {
     });
     return h + '</fieldset><p class="mnote">' + t("zAyanNote") + '</p>' +
       '<fieldset class="msys mext"><legend>' + t("xTitle") + '</legend>' +   // dodatki (js/extras.js)
-      chk("hours", t("xHours"), t("xHoursD"), false, true) + chk("vitd", t("xVitD"), t("xVitDD"), false, true) + chk("cycle", t("xCyc"), t("xCycD"), false, true) + '</fieldset>'
+      chk("weather", t("xWx"), t("xWxD"), false, true) + chk("hours", t("xHours"), t("xHoursD"), false, true) + chk("vitd", t("xVitD"), t("xVitDD"), false, true) + chk("cycle", t("xCyc"), t("xCycD"), false, true) + '</fieldset>'
   }
   function render() {   // przerysowanie panelu z zachowaniem fokusu (zmiana języka albo systemu)
     var m = $("menu"), f = document.activeElement, k = f && m.contains(f) ? f.getAttribute("data-z") + "|" + (f.value || "") : null;
@@ -223,7 +223,7 @@ var Astro = (function () {
   $("menu").addEventListener("change", function (e) {
     var k = e.target.getAttribute("data-z");
     if (k === "sun") st.sun = st.moon = st.changes = e.target.checked;   // „Znaki zodiaku”: wszystko naraz
-    else if (k === "moonSky" || k === "venus" || k === "hours" || k === "vitd" || k === "cycle") st[k] = e.target.checked;
+    else if (k === "moonSky" || k === "venus" || k === "hours" || k === "vitd" || k === "cycle" || k === "weather") st[k] = e.target.checked;
     else if (k === "sys") { st.sys = e.target.value; render() }   // podfiltr Księżyca włącza się / wyszarza
     else return;
     changed()

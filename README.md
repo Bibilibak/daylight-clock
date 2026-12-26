@@ -57,7 +57,7 @@ Wysuwany panel z filtrami (przy przewiniętej stronie ☰ czeka w rogu ekranu), 
 Polski, English, Español, Deutsch, Français, Italiano, Português, Українська, العربية.
 
 ## Prywatność
-Wybrane miejsca, wydarzenia, język i ustawienia widoku zostają tylko w Twojej przeglądarce (`localStorage`). Wyszukiwanie miast korzysta z darmowego [Open-Meteo Geocoding API](https://open-meteo.com/). Wysyłana jest tylko wpisana nazwa miasta. Pełna polityka prywatności: [privacy.html](privacy.html).
+Wybrane miejsca, wydarzenia, język i ustawienia widoku zostają tylko w Twojej przeglądarce (`localStorage`). Wyszukiwanie miast korzysta z darmowego [Open-Meteo Geocoding API](https://open-meteo.com/). Wysyłana jest tylko wpisana nazwa miasta. Dodatek „Pogoda” (domyślnie wyłączony) wysyła do Open-Meteo współrzędne miejsca zaokrąglone do 0,1°. Pełna polityka prywatności: [privacy.html](privacy.html).
 
 ## Uruchomienie lokalnie
 Wystarczy otworzyć `index.html` w przeglądarce. Projekt to czysty HTML, CSS i JavaScript, bez bibliotek i bez budowania (biblioteka astronomy-engine służy tylko testom).
@@ -74,6 +74,7 @@ js/view3d.js        – wizualizacja 3D
 js/year.js          – zakładka Rok: przełącznik Orbita / Długość dnia, wykres i pętla
 js/orbit.js         – obliczenia kalendarza orbity (granice miesięcy, apsydy, daty)
 js/astro-ui.js      – panel ☰ z filtrami astrologii, symbole znaków na tarczy
+js/weather.js       – dodatek „Pogoda”: ile światła przechodzi przez chmury (prognoza Open-Meteo)
 js/calendar.js      – zakładka Kalendarz, urodziny
 js/orbitwheel.js    – zakładka Rok, widok Orbita: koło orbity i lupa
 sw.js               – działanie bez internetu (service worker; po zmianie podnieś w nim CACHE)

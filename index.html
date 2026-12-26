@@ -15,8 +15,8 @@
   <meta name="apple-mobile-web-app-title" id="appTitle" content="Zegar światła">
   <meta name="theme-color" content="#fff7ea" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14100c" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="css/style.css?v=117">
-  <link rel="stylesheet" href="css/anim.css?v=117">
+  <link rel="stylesheet" href="css/style.css?v=118">
+  <link rel="stylesheet" href="css/anim.css?v=118">
 </head>
 <body>
   <div class="top">
@@ -196,6 +196,12 @@
     <div class="box"><b id="light">--°</b><span data-i18n="lightLeft">Zostało światła</span></div>
   </div>
 
+  <!-- dodatek „Pogoda” (js/weather.js): ile światła przechodzi przez chmury -->
+  <div id="wxSec" hidden>
+    <div class="rowh"><span data-i18n="xWx">Pogoda</span></div>
+    <div class="venbox" id="wxBox"></div>
+  </div>
+
   <div class="rowh"><span data-i18n="moonH">Księżyc</span><span id="zMoonT" class="zt" hidden></span><span id="zMoonC" class="zch" hidden></span></div>
   <div class="moonbox">
     <svg id="mico" class="mico" viewBox="-20 -20 40 40" width="46" height="46" aria-hidden="true"></svg>
@@ -227,21 +233,22 @@
 
   <p class="foot"><a href="privacy.html" data-i18n="privacy">Prywatność</a></p>
 
-  <script src="js/I18n.js?v=117"></script>
-  <script src="js/I18n-more.js?v=117"></script>
-  <script src="js/I18n-astro.js?v=117"></script>
-  <script src="js/zodiac.js?v=117"></script>
-  <script src="js/venus.js?v=117"></script>
-  <script src="js/main.js?v=117"></script>
-  <script src="js/astro-ui.js?v=117"></script>
-  <script src="js/extras.js?v=117"></script>
-  <script src="js/view3d.js?v=117"></script>
-  <script src="js/year.js?v=117"></script>
-  <script src="js/orbit.js?v=117"></script>
-  <script src="js/calendar.js?v=117"></script>
-  <script src="js/orbitwheel.js?v=117"></script>
-  <script src="js/venusrose.js?v=117"></script>
-  <script src="js/anim.js?v=117"></script>
-  <script src="js/chwile.js?v=117"></script>
+  <script src="js/I18n.js?v=118"></script>
+  <script src="js/I18n-more.js?v=118"></script>
+  <script src="js/I18n-astro.js?v=118"></script>
+  <script src="js/zodiac.js?v=118"></script>
+  <script src="js/venus.js?v=118"></script>
+  <script src="js/main.js?v=118"></script>
+  <script src="js/astro-ui.js?v=118"></script>
+  <script src="js/extras.js?v=118"></script>
+  <script src="js/weather.js?v=118"></script>
+  <script src="js/view3d.js?v=118"></script>
+  <script src="js/year.js?v=118"></script>
+  <script src="js/orbit.js?v=118"></script>
+  <script src="js/calendar.js?v=118"></script>
+  <script src="js/orbitwheel.js?v=118"></script>
+  <script src="js/venusrose.js?v=118"></script>
+  <script src="js/anim.js?v=118"></script>
+  <script src="js/chwile.js?v=118"></script>
 </body>
 </html>

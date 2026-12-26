@@ -878,9 +878,10 @@ html.menuopen, html.menuopen body { overflow: hidden; }
 /* ===== Dodatki (js/extras.js): godziny wokół tarczy, witamina D, cykl i Księżyc ===== */
 .hrs text { font-size: 9px; fill: var(--mut); }
 .menu .mext { margin-top: 16px; }
-#vdBox .vdbig, #cycOut .vdbig { font-size: 18px; font-weight: 700; }
-#vdBox .vdsub, #cycOut .vdsub { font-size: 13px; color: var(--mut); }
+#vdBox .vdbig, #cycOut .vdbig, #wxBox .vdbig { font-size: 18px; font-weight: 700; }
+#vdBox .vdsub, #cycOut .vdsub, #wxBox .vdsub { font-size: 13px; color: var(--mut); }
 .vdtxt { margin: 8px 0 0; font-size: 14px; line-height: 1.4; }
+#wxBox a { color: inherit; }
 .cyl { font-size: 13px; color: var(--mut); }
 #cycIn .bdin { margin-top: 4px; }
 #cycIn .bdf:nth-child(4) { margin-left: 10px; }

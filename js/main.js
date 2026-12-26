@@ -344,12 +344,13 @@ function skyColor(h, night, day) {   // wysokość Słońca -> kolor; noc i dzie
 var lastRing = "";
 function drawSky(cyc) {
   var cs = getComputedStyle(document.documentElement), nv = cs.getPropertyValue("--night"), dv = cs.getPropertyValue("--day"),
-    key = cyc.a + "|" + cyc.b + "|" + lat + "|" + lon + "|" + nv + dv;
+    key = cyc.a + "|" + cyc.b + "|" + lat + "|" + lon + "|" + nv + dv + "|" + (window.Weather ? Weather.key() : "");
   if (key === lastRing) return;
   lastRing = key;
   var night = hexRgb(nv || "#2f2a5a"), day = hexRgb(dv || "#ffd36a"), g = "", step = 1.5;
   for (var a = 0; a < 360; a += step) {
-    var c = skyColor(sunAlt(cyc.a + (a + step / 2) / 360 * (cyc.b - cyc.a)), night, day);
+    var ms = cyc.a + (a + step / 2) / 360 * (cyc.b - cyc.a), c = skyColor(sunAlt(ms), night, day);
+    if (window.Weather) c = Weather.tint(c, ms);   // dodatek „Pogoda”: chmury przygaszają pierścień (js/weather.js)
     // kawałki lekko na siebie zachodzą, żeby między nimi nie było widać szwów
     g += '<path d="' + arcSeg(a, Math.min(360, a + step + 0.4)) + '" stroke="rgb(' + c.join(",") + ')"/>'
   }
@@ -397,6 +398,7 @@ function tick() {
     if ($("light")) $("light").textContent = "--°";
     setMsg("noSun");
     if (window.Astro) Astro.tick(now, null, null);   // bez doby słonecznej: symbole znaków chowamy
+    if (window.Weather) Weather.tick(now, null, 0);
     if (window.Extras) Extras.tick(now, null, 0);   // dodatki (js/extras.js): bez doby chowamy godziny i witaminę D
     return
   }
@@ -430,6 +432,7 @@ function tick() {
     if (ml !== lastML) { $("labels").innerHTML = ml; lastML = ml }
   }
   if ($("light")) $("light").textContent = polar ? "—" : (deg < sd ? Math.round(sd - deg) : 0) + "°";   // kafelek: stopnie światła do zachodu (po zachodzie 0°, dzień/noc polarna bez zachodu: —)
+  if (window.Weather) Weather.tick(now, cyc, k);
   drawSky(cyc);
   if (window.Extras) Extras.tick(now, cyc, k);   // dodatki z panelu ☰: godziny, witamina D, cykl i Księżyc (js/extras.js)
   if ($("moonhand")) {                        // Księżyc na TEJ SAMEJ tarczy co Słońce: ten sam środek i skala

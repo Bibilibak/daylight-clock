@@ -28,6 +28,7 @@ var Anim = (function () {
   function sky() {
     var cs = getComputedStyle(document.documentElement),
       c = skyColor(sunAlt(Date.now()), hexRgb(cs.getPropertyValue("--night") || "#2f2a5a"), hexRgb(cs.getPropertyValue("--day") || "#ffd36a"));
+    if (window.Weather) c = Weather.tint(c, Date.now());   // chmury (js/weather.js)
     document.documentElement.style.setProperty("--sky", "rgb(" + c.join(",") + ")")
   }
   sky(); setInterval(sky, 30000);

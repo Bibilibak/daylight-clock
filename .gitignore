@@ -1,6 +1,20 @@
-# PDF-y prezentacji trzymamy tylko lokalnie
+# PDF-y i dokumenty Worda z prezentacji trzymamy tylko lokalnie
 Prezentacje/*.pdf
+Prezentacje/*.docx
 
 # aplikacja (Capacitor): zależności npm i kopia strony do budowania
 node_modules/
 www/
+
+# sekrety i lokalne bazy
+.env
+.env.*
+!.env.example
+.dev.vars
+.venv/
+__pycache__/
+*.db
+*.sqlite
+*.sqlite3
+*.jks
+*.keystore
